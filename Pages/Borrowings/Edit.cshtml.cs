@@ -36,9 +36,32 @@ namespace Magurean_Patricia_Lab2.Pages.Borrowings
                 return NotFound();
             }
             Borrowing = borrowing;
-           ViewData["BookID"] = new SelectList(_context.Book, "ID", "ID");
-           ViewData["MemberID"] = new SelectList(_context.Member, "ID", "ID");
-            return Page();
+
+            ViewData["BookID"] = new SelectList(
+                _context.Book
+                    .Include(b => b.Author)
+                    .Select(b => new {
+                        b.ID,
+                        DisplayName = b.Title + " - " + b.Author.LastName + " " + b.Author.FirstName
+                    })
+                    .ToList(),
+                    "ID",
+                    "DisplayName",
+                    Borrowing.BookID
+                 );
+
+
+            ViewData["MemberID"] = new SelectList(
+                _context.Member
+                    .Select(m => new {
+                        m.ID,
+                        FullName = m.LastName + " " + m.FirstName
+                    })
+                    .ToList(),
+                "ID",
+                "FullName",
+                Borrowing.MemberID
+            ); return Page();
         }
 
         // To protect from overposting attacks, enable the specific properties you want to bind to.
